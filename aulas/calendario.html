@@ -16,7 +16,6 @@
     --gold:#C79A3C;
     --wax:#C1483A;
     --slate:#71937F;
-    --blue:#2F7FE0;
     --border:#2B2B2F;
     --text:#D6D3C9;
     --muted:#8D8F94;
@@ -59,28 +58,39 @@
     margin:0;
   }
 
-  nav.tabs:empty{display:none}
   nav.tabs{
     display:flex;
     gap:2px;
     margin-bottom:20px;
     border-bottom:1px solid var(--border);
+    overflow-x:auto;
+    scrollbar-width:thin;
+    scrollbar-color:var(--border) transparent;
   }
   nav.tabs button{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1px;
     font-family:'IBM Plex Sans', sans-serif;
-    font-size:14.5px;
-    font-weight:600;
     color:var(--muted);
     background:none;
     border:none;
-    padding:10px 18px 12px;
+    padding:10px 16px 11px;
     cursor:pointer;
-    position:relative;
-    top:1px;
+  }
+  nav.tabs button .t-num{
+    font-size:14.5px;
+    font-weight:600;
+  }
+  nav.tabs button .t-mes{
+    font-size:11px;
+    font-weight:400;
   }
   nav.tabs button.active{
     color:var(--heading);
-    border-bottom:2.5px solid var(--gold);
+    box-shadow:inset 0 -2.5px 0 var(--gold);
   }
   nav.tabs button:hover:not(.active){
     color:var(--heading);
@@ -109,7 +119,9 @@
   .dot.aula{background:var(--aula-bg);}
   .dot.monitoria{background:var(--slate);}
   .dot.avancada{background:var(--wax);}
-  .dot.especial{background:var(--blue);}
+  .dot.feriado{background:#2A1B1A; box-shadow:inset 0 0 0 1.5px #B8645A;}
+  .dot.experience{background:var(--gold);}
+  .dot.black{background:#26262B; box-shadow:inset 0 0 0 1.5px #8D8F94;}
 
   .months{
     display:flex;
@@ -131,7 +143,7 @@
   }
   .grid{
     display:grid;
-    grid-template-columns:repeat(7,minmax(0,1fr));
+    grid-template-columns:repeat(7,1fr);
     gap:3px;
   }
   .weekday{
@@ -165,7 +177,6 @@
     line-height:1;
   }
   .cell .day-label{
-    overflow-wrap:anywhere;
     font-size:10px;
     line-height:1.15;
     text-align:center;
@@ -183,18 +194,27 @@
   .cell.event.aula{background:var(--aula-bg);}
   .cell.event.monitoria{background:var(--slate); color:#0F1A14;}
   .cell.event.avancada{background:var(--wax);}
-  .cell.event.especial{background:var(--blue); box-shadow:0 0 0 2px #8FC1FF inset;}
-  .destaque{display:flex; align-items:center; gap:14px; margin:0 0 22px; padding:16px 18px; background:linear-gradient(135deg,#123A6B,#2F7FE0); border:1px solid #8FC1FF; color:#fff; border-radius:6px;}
-  .destaque .tag{font-size:11px; letter-spacing:.12em; text-transform:uppercase; background:#fff; color:#123A6B; padding:4px 8px; font-weight:700; border-radius:3px; white-space:nowrap;}
-  .destaque .txt{font-size:17px; font-weight:700; line-height:1.3;}
-  .destaque .sub{font-size:13px; opacity:.85; font-weight:400; margin-top:2px;}
-  .destaque[hidden]{display:none;}
-  a.destaque{text-decoration:none;}
-  a.destaque:hover{filter:brightness(1.1);}
-  .destaque .go{margin-left:auto; background:#fff; color:#123A6B; font-weight:700; font-size:14px; padding:10px 14px; border-radius:4px; white-space:nowrap;}
-  @media (max-width:560px){ .destaque{flex-wrap:wrap;} .destaque .go{margin-left:0; width:100%; text-align:center;} }
-  .d-link{display:inline-block; margin-top:12px; background:var(--blue); color:#fff; font-weight:700; font-size:14px; padding:10px 14px; border-radius:4px; text-decoration:none;}
   .cell.event:hover{filter:brightness(1.15);}
+  .cell.esp{cursor:pointer;}
+  .cell.esp:hover{filter:brightness(1.25);}
+  .cell.feriado{background:#2A1B1A; border-color:#4A2B28; color:#E39A90;}
+  .cell.feriado .day-label{font-weight:500; font-size:9.5px;}
+  .cell.experience{background:var(--gold); border-color:var(--gold); color:#211803;}
+  .cell.black:not(.event):not(.feriado){background:#222226; border-color:#3A3A40;}
+  .cell.aviso::after{
+    content:"";
+    position:absolute;
+    bottom:3px;
+    right:3px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#F0B7AE;
+  }
+  .cell.selected{
+    outline:2.5px solid var(--heading);
+    outline-offset:2px;
+  }
   .cell.event.selected{
     outline:2.5px solid var(--heading);
     outline-offset:2px;
@@ -244,7 +264,7 @@
 
   @media (max-width:480px){
     h1{font-size:24px;}
-    nav.tabs button{padding:9px 12px 10px; font-size:13.5px;}
+    nav.tabs button{padding:9px 12px 10px;}
     .cell{font-size:12px;}
   }
 </style>
@@ -255,24 +275,19 @@
   <header class="page-head">
     <div class="kicker">Mentoria Arrematador</div>
     <h1>Calendário de Turmas</h1>
-    <p class="subtitle">Turma 26 · Datas das aulas, monitoria e encontros ao vivo</p>
+    <p class="subtitle">Datas das aulas, monitorias e encerramentos de cada turma</p>
   </header>
 
   <nav class="tabs" id="tabs"></nav>
 
   <div class="legend">
-    <span><i class="dot boas-vindas"></i>Boas-vindas</span>
     <span><i class="dot aula"></i>Aula</span>
-    <span><i class="dot monitoria"></i>Monitoria</span>
-    <span><i class="dot especial"></i>Aula especial</span>
+    <span><i class="dot monitoria"></i>Monitoria / Aula de Dúvidas</span>
     <span><i class="dot avancada"></i>Encerramento e Premiação</span>
+    <span><i class="dot feriado"></i>Feriado ou ponte</span>
+    <span><i class="dot experience"></i>Arrematador Experience</span>
+    <span><i class="dot black"></i>Semana Black</span>
   </div>
-
-  <a class="destaque" id="destaque" href="https://brunolucarelli.com.br/blue-arrematador-caixa" target="_blank" rel="noopener" hidden>
-    <span class="tag" id="destaque-tag">Hoje</span>
-    <div><div class="txt">Aula especial Blue Friday Arrematador</div><div class="sub">Segunda, 23/11. A Aula 03 passou para 30/11.</div></div>
-    <span class="go">Acessar a aula →</span>
-  </a>
 
   <div class="months" id="months"></div>
 
@@ -285,51 +300,118 @@
 <script>
 const DIAS_SEMANA = ['dom','seg','ter','qua','qui','sex','sáb'];
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESES_CURTOS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 
-const turmas = {
-  T26: {
-    label: 'Turma 26',
-    months: [{ano:2026, mes:10}, {ano:2026, mes:11}],
-    events: {
-      '2026-11-05': {tipo:'boas-vindas', titulo:'Boas-vindas T26', curto:'Boas-vindas'},
-      '2026-11-11': {tipo:'aula', titulo:'Aula 01, Desafio 1/3: O Código da Lei', curto:'Aula 01 - Lei'},
-      '2026-11-16': {tipo:'aula', titulo:'Aula 02, Desafio 2/3: Módulo Caixa', curto:'Aula 02 - Caixa'},
-      '2026-11-19': {tipo:'monitoria', titulo:'Monitoria, Aula de Dúvidas', curto:'Dúvidas'},
-      '2026-11-23': {tipo:'especial', titulo:'Aula especial Blue Friday Arrematador', curto:'Blue Friday', link:'https://brunolucarelli.com.br/blue-arrematador-caixa', linkTexto:'Acessar a aula especial'},
-      '2026-11-30': {tipo:'aula', titulo:'Aula 03, Desafio 3/3: Análises Essenciais', curto:'Aula 03 - Análises'},
-      '2026-12-03': {tipo:'avancada', titulo:'Aula de Encerramento e Premiação', curto:'Encerramento'}
-    }
-  }
+// Datas conforme o Miro "Lançamentos 2027". Para mudar uma data, altere a linha da turma.
+// d1, d2, d3 = Desafios 1, 2 e 3 (segundas). mon = Monitoria / Aula de Dúvidas (quinta do Desafio 2). enc = Encerramento e Premiação (segunda).
+const TURMAS_CONFIG = [
+  {rotulo:'T27', nome:'Turma 27', d1:'2027-01-18', d2:'2027-01-25', d3:'2027-02-01', mon:'2027-01-28', enc:'2027-02-15'},
+  {rotulo:'T28', nome:'Turma 28', d1:'2027-02-22', d2:'2027-03-01', d3:'2027-03-08', mon:'2027-03-04', enc:'2027-03-15'},
+  {rotulo:'T29', nome:'Turma 29', d1:'2027-03-22', d2:'2027-03-29', d3:'2027-04-05', mon:'2027-04-01', enc:'2027-04-12'},
+  {rotulo:'T30', nome:'Turma 30', d1:'2027-04-19', d2:'2027-04-26', d3:'2027-05-03', mon:'2027-04-29', enc:'2027-05-10'},
+  {rotulo:'T31', nome:'Turma 31', d1:'2027-05-17', d2:'2027-05-24', d3:'2027-05-31', mon:'2027-06-03', enc:'2027-06-07'},
+  {rotulo:'T32', nome:'Turma 32', d1:'2027-06-14', d2:'2027-06-21', d3:'2027-06-28', mon:'2027-06-24', enc:'2027-07-05'},
+  {rotulo:'T33', nome:'Turma 33', d1:'2027-07-12', d2:'2027-07-19', d3:'2027-07-26', mon:'2027-07-22', enc:'2027-08-02'},
+  {rotulo:'T34', nome:'Turma 34', d1:'2027-08-09', d2:'2027-08-16', d3:'2027-08-23', mon:'2027-08-19', enc:'2027-08-30'},
+  {rotulo:'T35', nome:'Turma 35', d1:'2027-09-06', d2:'2027-09-13', d3:'2027-09-20', mon:'2027-09-16', enc:'2027-09-27'},
+  {rotulo:'T36', nome:'Turma 36', d1:'2027-10-04', d2:'2027-10-11', d3:'2027-10-18', mon:'2027-10-14', enc:'2027-10-25'},
+  {rotulo:'T37', nome:'Turma 37', d1:'2027-11-01', d2:'2027-11-08', d3:'2027-11-22', mon:'2027-11-11', enc:'2027-11-29'},
+  {rotulo:'T38', nome:'Turma 38', d1:'2027-12-06', d2:'2027-12-13', d3:'2027-12-20', mon:'2027-12-16', enc:'2027-12-23'}
+];
+
+// Feriados, pontes e datas especiais, conforme o Miro. tipo: feriado | experience
+const ESPECIAIS = {
+  '2027-01-01': {tipo:'feriado', curto:'Ano Novo', nome:'Confraternização Universal'},
+  '2027-02-08': {tipo:'feriado', curto:'Carnaval', nome:'Carnaval'},
+  '2027-02-09': {tipo:'feriado', curto:'Carnaval', nome:'Carnaval'},
+  '2027-02-10': {tipo:'feriado', curto:'Cinzas', nome:'Quarta-feira de Cinzas (até 14h)'},
+  '2027-03-13': {tipo:'experience', curto:'Experience', nome:'Arrematador Experience, dia 1'},
+  '2027-03-14': {tipo:'experience', curto:'Experience', nome:'Arrematador Experience, dia 2'},
+  '2027-03-26': {tipo:'feriado', curto:'Sexta Santa', nome:'Sexta-feira Santa'},
+  '2027-03-28': {tipo:'feriado', curto:'Páscoa', nome:'Páscoa'},
+  '2027-04-21': {tipo:'feriado', curto:'Tiradentes', nome:'Tiradentes'},
+  '2027-05-01': {tipo:'feriado', curto:'Trabalho', nome:'Dia do Trabalho'},
+  '2027-05-27': {tipo:'feriado', curto:'Corpus Christi', nome:'Corpus Christi'},
+  '2027-05-28': {tipo:'feriado', curto:'Ponte', nome:'Ponte de Corpus Christi'},
+  '2027-07-09': {tipo:'feriado', curto:'Rev. Const.', nome:'Revolução Constitucionalista (SP)'},
+  '2027-09-06': {tipo:'feriado', curto:'Ponte', nome:'Ponte do feriado da Independência'},
+  '2027-09-07': {tipo:'feriado', curto:'Independência', nome:'Independência do Brasil'},
+  '2027-10-11': {tipo:'feriado', curto:'Ponte', nome:'Ponte do feriado de Nossa Senhora Aparecida'},
+  '2027-10-12': {tipo:'feriado', curto:'N. Sra. Aparecida', nome:'Nossa Senhora Aparecida'},
+  '2027-11-01': {tipo:'feriado', curto:'Ponte', nome:'Ponte do feriado de Finados'},
+  '2027-11-02': {tipo:'feriado', curto:'Finados', nome:'Finados'},
+  '2027-11-15': {tipo:'feriado', curto:'República', nome:'Proclamação da República'},
+  '2027-11-20': {tipo:'feriado', curto:'Consciência Negra', nome:'Consciência Negra'},
+  '2027-12-08': {tipo:'feriado', curto:'N. Sra. Conceição', nome:'Nossa Senhora da Conceição (Campinas)'},
+  '2027-12-24': {tipo:'feriado', curto:'Véspera de Natal', nome:'Véspera de Natal'},
+  '2027-12-25': {tipo:'feriado', curto:'Natal', nome:'Natal'},
+  '2027-12-31': {tipo:'feriado', curto:'Véspera de Ano Novo', nome:'Véspera de Ano Novo'}
 };
+// Semana Black: sem aulas de 08/11 a 19/11 no calendário do Miro (marcada só com cor, sem texto).
+const BLACK_INI = '2027-11-08', BLACK_FIM = '2027-11-19';
 
-const hoje = new Date();
-const hojeStr = hoje.getFullYear() + '-' + String(hoje.getMonth()+1).padStart(2,'0') + '-' + String(hoje.getDate()).padStart(2,'0');
-
-function pickDefaultTurma(){
-  for (const key in turmas){
-    const t = turmas[key];
-    const datas = Object.keys(t.events);
-    if (datas.some(d => d >= hojeStr) && datas[0].slice(0,7) <= hojeStr.slice(0,7)){
-      const inRange = t.months.some(m => (m.ano + '-' + String(m.mes+1).padStart(2,'0')) === hojeStr.slice(0,7));
-      if (inRange) return key;
-    }
-  }
-  return Object.keys(turmas)[0];
+function paraISO(dt){
+  return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
 }
 
-let turmaAtual = 'T26';
+function montarEventos(c){
+  const ev = {};
+  ev[c.d1] = {tipo:'aula', titulo:'Aula 01, Desafio 1/3: O Código da Lei', curto:'Aula 01 - Lei'};
+  ev[c.d2] = {tipo:'aula', titulo:'Aula 02, Desafio 2/3: Módulo Caixa', curto:'Aula 02 - Caixa'};
+  ev[c.mon] = {tipo:'monitoria', titulo:'Monitoria / Aula de Dúvidas', curto:'Monitoria'};
+  ev[c.d3] = {tipo:'aula', titulo:'Aula 03, Desafio 3/3: Análises Essenciais', curto:'Aula 03 - Análises'};
+  ev[c.enc] = {tipo:'avancada', titulo:'Encerramento e Premiação', curto:'Encerramento e Premiação'};
+  return ev;
+}
+
+function montarMeses(datas){
+  const primeira = datas[0].split('-').map(Number);
+  const ultima = datas[datas.length-1].split('-').map(Number);
+  const meses = [];
+  let ano = primeira[0], mes = primeira[1]-1;
+  while (ano < ultima[0] || (ano === ultima[0] && mes <= ultima[1]-1)){
+    meses.push({ano, mes});
+    mes++;
+    if (mes > 11){ mes = 0; ano++; }
+  }
+  return meses;
+}
+
+const turmas = TURMAS_CONFIG.map(cfg => {
+  const events = montarEventos(cfg);
+  const datas = Object.keys(events).sort();
+  const months = montarMeses(datas);
+  const mesIni = MESES_CURTOS[months[0].mes];
+  const mesFim = MESES_CURTOS[months[months.length-1].mes];
+  return {
+    rotulo: cfg.rotulo,
+    sub: mesIni === mesFim ? mesIni : mesIni + '/' + mesFim,
+    label: cfg.nome,
+    months,
+    events,
+    ultimaData: datas[datas.length-1]
+  };
+});
+
+const hojeStr = paraISO(new Date());
+
+function pickDefaultTurma(){
+  const idx = turmas.findIndex(t => t.ultimaData >= hojeStr);
+  return idx >= 0 ? idx : turmas.length - 1;
+}
+
+let turmaAtual = pickDefaultTurma();
 let selecionado = null;
 
 function renderTabs(){
   const nav = document.getElementById('tabs');
   nav.innerHTML = '';
-  if (Object.keys(turmas).length < 2) return;
-  Object.keys(turmas).forEach(key => {
+  turmas.forEach((t, i) => {
     const btn = document.createElement('button');
-    btn.textContent = turmas[key].label;
-    btn.className = key === turmaAtual ? 'active' : '';
+    btn.innerHTML = '<span class="t-num">' + t.rotulo + '</span><span class="t-mes">' + t.sub + '</span>';
+    btn.className = i === turmaAtual ? 'active' : '';
     btn.addEventListener('click', () => {
-      turmaAtual = key;
+      turmaAtual = i;
       selecionado = null;
       renderTabs();
       renderMonths();
@@ -337,6 +419,10 @@ function renderTabs(){
     });
     nav.appendChild(btn);
   });
+  const ativa = nav.querySelector('.active');
+  if (ativa){
+    nav.scrollLeft = ativa.offsetLeft - (nav.clientWidth - ativa.clientWidth) / 2;
+  }
 }
 
 function renderMonths(){
@@ -378,23 +464,37 @@ function renderMonths(){
       const evento = t.events[dataStr];
 
       cell.className = 'cell';
+      const esp = ESPECIAIS[dataStr];
+      const ehBlack = dataStr >= BLACK_INI && dataStr <= BLACK_FIM;
+      if (ehBlack) cell.classList.add('black');
 
       if (dataStr === hojeStr){
         cell.classList.add('today');
       }
       if (evento){
         cell.classList.add('event', evento.tipo);
+        if (esp || ehBlack) cell.classList.add('aviso');
         cell.innerHTML =
           '<span class="day-num">' + dia + '</span>' +
           '<span class="day-label">' + evento.curto + '</span>';
+      } else if (esp){
+        cell.classList.add('esp', esp.tipo);
+        cell.innerHTML =
+          '<span class="day-num">' + dia + '</span>' +
+          '<span class="day-label">' + esp.curto + '</span>';
+      } else if (ehBlack){
+        cell.classList.add('esp');
+        cell.innerHTML = '<span class="day-num">' + dia + '</span>';
+      } else {
+        cell.innerHTML = '<span class="day-num">' + dia + '</span>';
+      }
+      if (evento || esp || ehBlack){
         if (dataStr === selecionado) cell.classList.add('selected');
         cell.addEventListener('click', () => {
           selecionado = dataStr;
           renderMonths();
           renderDetail();
         });
-      } else {
-        cell.innerHTML = '<span class="day-num">' + dia + '</span>';
       }
       grid.appendChild(cell);
     }
@@ -408,10 +508,12 @@ function renderDetail(){
   const detail = document.getElementById('detail');
   const t = turmas[turmaAtual];
   const evento = selecionado ? t.events[selecionado] : null;
+  const esp = selecionado ? ESPECIAIS[selecionado] : null;
+  const ehBlack = selecionado && selecionado >= BLACK_INI && selecionado <= BLACK_FIM;
 
-  if (!evento){
+  if (!evento && !esp && !ehBlack){
     detail.className = 'detail empty';
-    detail.innerHTML = '<div class="d-title">Clique em um dia destacado para ver os detalhes da aula.</div>';
+    detail.innerHTML = '<div class="d-title">Clique em um dia destacado para ver os detalhes.</div>';
     return;
   }
 
@@ -419,21 +521,18 @@ function renderDetail(){
   const dataObj = new Date(Number(ano), Number(mes)-1, Number(dia));
   const diaSemana = DIAS_SEMANA[dataObj.getDay()];
 
+  const avisos = [];
+  if (esp && evento) avisos.push(esp.nome);
+  if (ehBlack && (evento || esp)) avisos.push('Semana Black (08/11 a 19/11)');
+  const titulo = evento ? evento.titulo : (esp ? esp.nome : 'Semana Black (08/11 a 19/11)');
+
   detail.className = 'detail';
   detail.innerHTML =
-    '<div class="d-date">' + dia + '/' + mes + ' (' + diaSemana + '), ' + t.label + '</div>' +
-    '<div class="d-title">' + evento.titulo + '</div>' +
-    (evento.link ? '<a class="d-link" href="' + evento.link + '" target="_blank" rel="noopener">' + (evento.linkTexto || 'Acessar') + ' →</a>' : '');
+    '<div class="d-date">' + dia + '/' + mes + ' (' + diaSemana + ')' + (evento ? ', ' + t.label : '') + '</div>' +
+    '<div class="d-title">' + titulo + '</div>' +
+    (avisos.length ? '<div class="d-date" style="margin:8px 0 0">Neste dia também: ' + avisos.join(', ') + '</div>' : '');
 }
 
-(function(){
-  const D='2026-11-23', el=document.getElementById('destaque');
-  if (hojeStr <= D){
-    el.hidden=false;
-    if (hojeStr < D) document.getElementById('destaque-tag').textContent='23/11';
-    if (hojeStr === D) selecionado = D;
-  }
-})();
 renderTabs();
 renderMonths();
 renderDetail();
